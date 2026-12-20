@@ -78,7 +78,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem?.button?.title = " Özet hazır"
     }
 
-    private func openCard(last: Bool) {
+    @MainActor private func openCard(last: Bool) {
         popover.performClose(nil)
         card.open(last: last)
     }
@@ -88,7 +88,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if size.height > 0 && popover.contentSize != size { popover.contentSize = size }
     }
 
-    @objc private func togglePanel() {
+    @MainActor @objc private func togglePanel() {
         if summaryReady {
             summaryReady = false
             statusItem.button?.title = ""
