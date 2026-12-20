@@ -1,0 +1,16 @@
+# Kişisel ayarlar ve tuş sayıları
+*.ayar.txt
+*.istatistik.txt
+
+# Derleme çıktıları (hazır dosyalar Releases sayfasına yüklenir)
+*.exe
+*.tar.gz
+mac/build/
+
+# Yerel çalışma dosyaları
+tasarim/
+simge/kaynak.webp
+*.mp3
+*.MP3
+.DS_Store
+Thumbs.db

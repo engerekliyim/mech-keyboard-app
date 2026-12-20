@@ -1,0 +1,9 @@
+* text=auto
+# Mac betiği LF satır sonu olmadan çalışmaz
+*.command text eol=lf
+*.swift text eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.icns binary
+*.f32 binary

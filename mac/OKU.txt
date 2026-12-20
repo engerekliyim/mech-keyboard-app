@@ -1,0 +1,16 @@
+TUŞ SESİ - MAC (macOS 11 ve üzeri)
+
+1. Terminal'i aç, "bash " yaz (sonunda boşluk olsun), derle.command dosyasını
+   pencereye sürükle ve Enter'a bas.
+2. Derleme araçları eksikse çıkan pencereden yükle, sonra 1. adımı tekrarla.
+3. Mac izin isteyince: Sistem Ayarları > Gizlilik ve Güvenlik > Giriş İzleme
+   bölümünde Tuş Sesi'ni aç. Ses gelmezse programı kapatıp yeniden aç.
+
+Program menü çubuğunda (sağ üstte) durur. Yeniden derlersen Mac izni tekrar
+isteyebilir; listeden Tuş Sesi'ni silip yeniden ekle.
+
+Windows sürümünden farkları:
+- Kısayol efektleri Command tuşuyla çalışır (Cmd+C, Cmd+V, Cmd+Z, Cmd+S).
+- Kapı sesi uygulamadan çıkınca gelir (Cmd+Q). Yalnızca pencereyi kapatmak
+  Mac'te uygulamayı kapatmaz, bu yüzden ses çıkarmaz.
+- Hafta bitince menü çubuğunda "Özet hazır" yazar; tıklayınca kart açılır.

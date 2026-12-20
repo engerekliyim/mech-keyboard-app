@@ -1,0 +1,83 @@
+# Her yüklemede Windows ve Mac sürümlerini derler.
+# "v" ile başlayan bir etiket (örneğin v2.0) gönderilince çıkan dosyaları Releases sayfasına da koyar.
+name: Derle
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+# Derleme işleri depoyu yalnızca okuyabilir.
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Derle
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File derle.ps1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: TusSesi-windows
+          path: TusSesi.exe
+          if-no-files-found: error
+
+  mac:
+    name: Mac
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Derle
+        run: bash mac/derle.command --yalniz-derle
+      - name: Paketle
+        run: |
+          codesign --verify --strict "mac/build/Tuş Sesi.app"
+          lipo -archs "mac/build/Tuş Sesi.app/Contents/MacOS/TusSesi"
+          ditto -c -k --keepParent "mac/build/Tuş Sesi.app" TusSesi-mac.zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: TusSesi-mac
+          path: TusSesi-mac.zip
+          if-no-files-found: error
+      # Sunucuda ses aygıtı ve tuş izni olmayabilir; bu adım yalnızca bilgi verir, derlemeyi bozmaz.
+      - name: Açılıyor mu (bilgi)
+        continue-on-error: true
+        run: |
+          "mac/build/Tuş Sesi.app/Contents/MacOS/TusSesi" &
+          pid=$!
+          sleep 8
+          kill -0 "$pid" && echo "Program 8 saniye açık kaldı."
+          kill "$pid"
+
+  yayinla:
+    name: Yayınla
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dosyalar
+          merge-multiple: true
+      - name: Releases sayfasına koy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dosyalar/TusSesi.exe dosyalar/TusSesi-mac.zip \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Tuş Sesi $GITHUB_REF_NAME" \
+            --notes "Windows: TusSesi.exe dosyasını indirip aç. Mac: TusSesi-mac.zip dosyasını aç, içindeki programı Uygulamalar klasörüne taşı. Programlar imzalı olmadığı için ilk açılışta uyarı çıkabilir; ayrıntılar README sayfasında."
